@@ -19,7 +19,7 @@ Scale fits the image inside the box without cropping. Rasters use PHPThumb `resi
 ## SVG
 
 - A `viewBox` is required to transform an SVG. If it is missing, one is synthesised from absolute `width` and `height` attributes (px, pt, pc, in, cm, mm). Percentages are ignored.
-- Malformed markup, a non-`svg` root, or a DTD/entity declaration is rejected and the placeholder is served. Uploads of those files still succeed; they are stored as images with empty dimensions.
+- Malformed markup, a non-`svg` root, an entity declaration, or a DTD internal subset is rejected and the placeholder is served. A public SVG 1.0/1.1 `<!DOCTYPE>` with no internal subset (Illustrator, Inkscape, Openclipart) is allowed. Uploads of rejected files still succeed; they are stored as images with empty dimensions.
 - Crop is a visual clip (`slice`), not a pixel crop. The cached file keeps the `.svg` extension.
 - Transformed SVGs are written to the public file cache and then redirected to, the same as rasters. Cache/edge servers therefore serve the file; they do not inherit the PHP `Content-Security-Policy` applied when the original is served through `cdnServe()`.
 
