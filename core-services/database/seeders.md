@@ -1,7 +1,7 @@
 ---
 description: >-
   Generate development data automatically using database seeders, the Model
-  seeder, and the seed helpers.
+  seeder, the seed helpers, and the seeder traits.
 ---
 
 # Seeders
@@ -134,7 +134,11 @@ Once all fields have been generated, the seeder applies some model-aware adjustm
 * **Tokens** - likewise for the `Token` trait and automatic tokens.
 * **Publishable** - if the model uses the `Publishable` trait, the expiry date is generated to fall after the published date.
 
-Rows are created using the model's `create()` method, so any behaviour the model applies on creation (slugs, tokens, locale, etc.) is respected. If the model is [localised](../../key-concepts/factory/models/), rows are created in the default locale. If `create()` fails, the seeder throws a `NailsException` containing the model's last error.
+Each row is written by `createRecord()`, which calls the model's `create()` method, so any behaviour the model applies on creation (slugs, tokens, locale, etc.) is respected. If the model is [localised](../../key-concepts/factory/models/), rows are created in the default locale. If `create()` fails, the seeder throws a `NailsException` containing the model's last error.
+
+{% hint style="info" %}
+A Model seeder creates `CONFIG_NUM_PER_SEED` rows every time it runs, so running `db:seed` twice doubles the data. Use the [FillsToCount](seeders.md#fillstocount) trait to create only the rows that are missing.
+{% endhint %}
 
 ### Customising generated data
 
@@ -177,6 +181,181 @@ class Author extends Model
 {% hint style="info" %}
 The [seed helpers](seeders.md#seed-helpers) are available inside your seeder and are most useful here.
 {% endhint %}
+
+### Changing how records are written
+
+`createRecord(Base $model, array $data): void` writes one generated row. Override it when a record is stored as more than one row, for example a parent row and one translation per language. The framework only passes the generated data, so the seeder decides how translations are stored:
+
+```php
+namespace App\Database\Seeder;
+
+use Nails\Common\Console\Seed\Model;
+use Nails\Common\Model\Base;
+use Nails\Factory;
+
+class Book extends Model
+{
+    const CONFIG_MODEL_NAME = 'Book';
+
+    protected function createRecord(Base $model, array $data): void
+    {
+        $id       = $model->create(['isbn' => $data['isbn']]);
+        $database = Factory::service('Database');
+
+        foreach (['en', 'de'] as $language) {
+            $database->insert(sprintf('%s_translation', $model->getTableName()), [
+                'book_id'  => $id,
+                'language' => $language,
+                'label'    => $data['label'],
+            ]);
+        }
+    }
+}
+```
+
+The loop that calls `createRecord()` is `createRecords(Base $model, int $count): void`. `execute()` passes `CONFIG_NUM_PER_SEED`. The [FillsToCount](seeders.md#fillstocount) trait passes only the shortfall.
+
+## Seeder traits
+
+Four traits in `Nails\Common\Traits\Database\Seeder` add common behaviour to a Model seeder. They are opt-in: a seeder that does not use them behaves as described above.
+
+| Trait                | Use it to                                                       | Needs                                  |
+| -------------------- | --------------------------------------------------------------- | -------------------------------------- |
+| `FillsToCount`       | Create only the rows needed to reach `CONFIG_NUM_PER_SEED`      | `Seed\Model`                           |
+| `AssignsForeignKeys` | Point foreign key columns at rows which already exist           | The `Seeder` trait (any seeder)        |
+| `LinksRecords`       | Fill a pivot (link) table                                       | `Seed\Model` and `AssignsForeignKeys`  |
+| `GeneratesValues`    | Turn generated values into a row the model can save             | `Seed\Model` and `AssignsForeignKeys`  |
+
+```php
+namespace App\Database\Seeder;
+
+use Nails\Common\Console\Seed\Model;
+use Nails\Common\Traits\Database\Seeder\AssignsForeignKeys;
+use Nails\Common\Traits\Database\Seeder\FillsToCount;
+use Nails\Common\Traits\Database\Seeder\GeneratesValues;
+
+class Book extends Model
+{
+    use AssignsForeignKeys;
+    use FillsToCount;
+    use GeneratesValues;
+
+    const CONFIG_MODEL_NAME   = 'Book';
+    const CONFIG_NUM_PER_SEED = 8;
+    const CONFIG_PRIORITY     = 60;
+
+    protected function foreignKeys(): array
+    {
+        return [
+            'author_id' => 'Author',
+        ];
+    }
+
+    protected function label(): string
+    {
+        return $this->nextItem(['Emma', 'Persuasion', 'Mansfield Park']);
+    }
+
+    protected function adjustRow(array $data): array
+    {
+        $data['isbn'] = sprintf('978%010d', $this->randomInteger(0, 9999999999));
+
+        return $data;
+    }
+}
+```
+
+### FillsToCount
+
+`execute()` counts the model's rows and creates only `CONFIG_NUM_PER_SEED` minus that number. When the table already holds enough rows, nothing is created, so `db:seed` can run again without duplicating data. Records are still written by `createRecord()`, so localised models are still created in the default locale.
+
+An empty `CONFIG_MODEL_PROVIDER` is treated as `app`.
+
+### AssignsForeignKeys
+
+| Method                                          | Description                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `foreignKeys(): array`                          | Override this. Model names keyed by column, e.g. `['author_id' => 'Author']`. Defaults to `[]`   |
+| `modelProvider(string $model): string`          | The component which provides a model. Defaults to this seeder's `CONFIG_MODEL_PROVIDER` (`app` when empty) |
+| `applyForeignKeys(array $row): array`           | Sets each column to `randomId()` of its model                                                     |
+
+If a parent table is empty, `applyForeignKeys()` throws a `RuntimeException` (for example, `App\Database\Seeder\Book needs a Author row before it can seed author_id`) rather than writing a key which points at nothing. Give parent seeders a lower `CONFIG_PRIORITY` so they run first.
+
+When a parent model comes from a module, return that module's slug from `modelProvider()`:
+
+```php
+use Nails\Auth;
+
+protected function modelProvider(string $model): string
+{
+    return $model === 'User' ? Auth\Constants::MODULE_SLUG : 'app';
+}
+```
+
+### LinksRecords
+
+Fills a pivot table until it holds `CONFIG_NUM_PER_SEED` rows. Each row has the columns from `foreignKeys()` plus `created` and `modified`:
+
+```php
+namespace App\Database\Seeder;
+
+use Nails\Common\Console\Seed\Model;
+use Nails\Common\Traits\Database\Seeder\AssignsForeignKeys;
+use Nails\Common\Traits\Database\Seeder\LinksRecords;
+
+class BookGenre extends Model
+{
+    use AssignsForeignKeys;
+    use LinksRecords;
+
+    const CONFIG_MODEL_NAME   = 'BookGenre';
+    const CONFIG_NUM_PER_SEED = 12;
+    const CONFIG_PRIORITY     = 100;
+
+    protected function foreignKeys(): array
+    {
+        return [
+            'book_id'  => 'Book',
+            'genre_id' => 'Genre',
+        ];
+    }
+}
+```
+
+Rows are inserted with the `Database` service rather than `Model::create()`, because the formatters for related records can expect columns which are not loaded while seeding. `LinksRecords` already includes `FillsToCount`. Do not combine it with `GeneratesValues`: both define `generate()`.
+
+### GeneratesValues
+
+`generate()` takes the Model seeder's values and then, in order:
+
+1. sets columns ending `_id` (unless listed in `foreignKeys()`), `_ids`, `_hash` and `_by` to `null`,
+2. calls `applyForeignKeys()`,
+3. sets the label from `label()` when it is not empty; JSON columns from `jsonValue()`; date and datetime columns to the past, or to the future when `isFutureDateKey()` matches; `email`, `email_address`, `*_email` and `*_email_address` columns to `email()`; `telephone`, `phone`, `mobile`, `*_telephone` and `*_phone` columns to `telephone()`; `excerpt` to a sentence; and `is_published` to `true`,
+4. passes the row to `adjustRow()`.
+
+Override these methods to supply your own values:
+
+| Method                                             | Default                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------ |
+| `label(): string`                                  | `''`, which keeps the generated label                        |
+| `nextItem(array $items): string`                   | A helper for `label()`: returns the items in order, wrapping round, so N rows get N distinct values |
+| `adjustRow(array $data): array`                    | Returns `$data` unchanged                                    |
+| `telephone(): string`                              | Ten random digits                                            |
+| `jsonValue(string $key): ?string`                  | `null`, which leaves the column empty                        |
+| `isFutureDateKey(string $key): bool`               | `true` when the column name contains `expire`, `end`, `deadline` or `renew` |
+| `clearUnusedColumns(array $data): array`           | Step 1 above                                                 |
+| `normaliseValues(array $data, array $fields): array` | Step 3 above                                               |
+
+To write a parent row and its translations, combine `FillsToCount` and `GeneratesValues` and override `createRecord()`, as shown in [Changing how records are written](seeders.md#changing-how-records-are-written).
+
+### Moving from your own copies
+
+If your app already has its own `FillsToCount`, `AssignsForeignKeys`, `LinksRecords` or `GeneratesValues` traits with these names and hooks:
+
+1. Delete your copies.
+2. In each seeder, change the imports to `Nails\Common\Traits\Database\Seeder\…`. The trait names, hook names and signatures are unchanged.
+3. If one of your own traits has its own `execute()` that counts and then creates the shortfall, delete that `execute()`. Use `FillsToCount` in the trait, and move the code that writes a record into `createRecord(Base $model, array $data): void`. Any setup that must happen before counting, such as defining a constant that changes how the model counts, goes in `pre()`, which `db:seed` calls before `execute()`.
+4. Run `db:seed` twice and check that the second run creates nothing.
 
 ## Custom seeders
 
