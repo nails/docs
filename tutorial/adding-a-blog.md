@@ -222,17 +222,17 @@ The seeder process is covered extensively [here](../core-services/database/seede
 During the model creation process a seeder was automatically created for you, it lives here:
 
 ```
-./www/application/src/Seed/BlogPost.php
+./www/application/src/Database/Seeder/BlogPost.php
 ```
 
-If you inspect this in your IDE you can see this seeder is bound to the `App\Model\Blog\Post` model via the `CONFIG_MODEL_NAME` constant. It is using the `Nails\Common\Console\Seed\DefaultSeed` parent class which will automatically generate items based on the field types of the table.
+If you inspect this in your IDE you can see this seeder is bound to the `App\Model\Blog\Post` model via the `CONFIG_MODEL_NAME` constant. It is using the `Nails\Common\Console\Seed\Model` parent class which will automatically generate items based on the field types of the table.
 
 To generate seeded content execute `make seed` from _outside_ of the web server container.
 
 Once seeders have been run, look at the contents of the `app_blog_post` table, you should see it filled with \~20 records.
 
 {% hint style="info" %}
-Have a look at `Nails\Common\Console\Seed\DefaultSeed` to see how you can reconfiguring the seeder's behaviour, or override the `generate()` method to customise the generated object.
+Have a look at `Nails\Common\Console\Seed\Model` to see how you can reconfiguring the seeder's behaviour, or override the `generate()` method to customise the generated object.
 {% endhint %}
 
 {% hint style="info" %}
