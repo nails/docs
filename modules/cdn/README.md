@@ -49,7 +49,7 @@ The CDN module exposes various API endpoints for querying the CDN and for upload
 
 ## Image Transformation
 
-Simple image transformations can be made via the CDN module.
+Simple image transformations can be made via the CDN module. JPEG, PNG, GIF, and SVG are treated as images. Crop and scale rewrite SVGs in place rather than rasterising them.
 
 {% content-ref url="image-transformation.md" %}
 [image-transformation.md](image-transformation.md)

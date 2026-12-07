@@ -6,6 +6,8 @@ This CDN module adds two control panels to the [Admin](../admin/) sidebar: [Medi
 
 The Media Manager is the primary user interface for organising [buckets](./#buckets) and [objects](./#objects) in the CDN. The Media Manager provides a mechanic for creating new buckets, uploading new objects, as well as an interface for searching for objects across all buckets.
 
+Media Manager V2 treats SVG files as images and shows vector previews in the grid and list. Raster thumbnails still go through [crop](image-transformation.md); SVG thumbs use the original file so the browser can scale it.
+
 ![The media manager allows for drag and drop uploads and visual browsing.](../../.gitbook/assets/media-manager.png)
 
 ### CDN Object Pickers
