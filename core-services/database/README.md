@@ -4,7 +4,7 @@ description: The Database service is responsible for interfacing with the MySQL 
 
 # Database
 
-The database is primarily exposed via [Models](https://github.com/nails/site-main/blob/develop/docs/intro/factory/models.md), but can also be queried using the `Database` service. The service is loaded using the [Factory](../../key-concepts/factory/):
+The database is primarily exposed via [Models](../../key-concepts/factory/models/README.md), but can also be queried using the `Database` service. The service is loaded using the [Factory](../../key-concepts/factory/):
 
 ```php
 use Nails\Common\Service\Database;
