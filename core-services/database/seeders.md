@@ -223,7 +223,7 @@ Four traits in `Nails\Common\Traits\Database\Seeder` add common behaviour to a M
 | -------------------- | --------------------------------------------------------------- | -------------------------------------- |
 | `FillsToCount`       | Create only the rows needed to reach `CONFIG_NUM_PER_SEED`      | `Seed\Model`                           |
 | `AssignsForeignKeys` | Point foreign key columns at rows which already exist           | The `Seeder` trait (any seeder)        |
-| `LinksRecords`       | Fill a pivot (link) table                                       | `Seed\Model` and `AssignsForeignKeys`  |
+| `LinksRecords`       | Fill a pivot (link) table                                       | `Seed\Model`                           |
 | `GeneratesValues`    | Turn generated values into a row the model can save             | `Seed\Model` and `AssignsForeignKeys`  |
 
 ```php
@@ -300,12 +300,10 @@ Fills a pivot table until it holds `CONFIG_NUM_PER_SEED` rows. Each row has the 
 namespace App\Database\Seeder;
 
 use Nails\Common\Console\Seed\Model;
-use Nails\Common\Traits\Database\Seeder\AssignsForeignKeys;
 use Nails\Common\Traits\Database\Seeder\LinksRecords;
 
 class BookGenre extends Model
 {
-    use AssignsForeignKeys;
     use LinksRecords;
 
     const CONFIG_MODEL_NAME   = 'BookGenre';
@@ -322,7 +320,41 @@ class BookGenre extends Model
 }
 ```
 
-Rows are inserted with the `Database` service rather than `Model::create()`, because the formatters for related records can expect columns which are not loaded while seeding. `LinksRecords` already includes `FillsToCount`. Do not combine it with `GeneratesValues`: both define `generate()`.
+Rows are inserted with the `Database` service rather than `Model::create()`, because the formatters for related records can expect columns which are not loaded while seeding. `LinksRecords` already includes `FillsToCount` and `AssignsForeignKeys`, so a pivot seeder imports `LinksRecords` alone, and `foreignKeys()`, `modelProvider()` and `applyForeignKeys()` are available. A seeder which still imports `AssignsForeignKeys` as well keeps working. Do not combine it with `GeneratesValues`: both define `generate()`.
+
+To customise the keys, override `applyForeignKeys()` and call the trait's version through an alias on `LinksRecords`:
+
+```php
+class BookGenre extends Model
+{
+    use LinksRecords {
+        applyForeignKeys as assignForeignKeys;
+    }
+
+    const CONFIG_MODEL_NAME   = 'BookGenre';
+    const CONFIG_NUM_PER_SEED = 12;
+
+    protected function foreignKeys(): array
+    {
+        return [
+            'book_id'  => 'Book',
+            'genre_id' => 'Genre',
+        ];
+    }
+
+    protected function applyForeignKeys(array $row): array
+    {
+        $row             = $this->assignForeignKeys($row);
+        $row['position'] = $this->randomInteger(1, 5);
+
+        return $row;
+    }
+}
+```
+
+{% hint style="warning" %}
+Put the alias on `LinksRecords`. If a seeder imports both traits and aliases `applyForeignKeys` on `AssignsForeignKeys`, PHP fails with "An alias was defined for method applyForeignKeys(), which exists in both", because the method now arrives from both traits. Importing `LinksRecords` alone avoids this, and there is no need for `insteadof`.
+{% endhint %}
 
 ### GeneratesValues
 
