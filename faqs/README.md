@@ -18,7 +18,7 @@
 
 ## How do I query using getAll() effectively?
 
-See [Querying Models](../intro/factory/models.md#querying-models) for detailed information and examples.
+See [Querying records](../key-concepts/factory/models/README.md#querying-records) for detailed information and examples.
 
 
 ## How do expandable fields work
@@ -26,7 +26,7 @@ See [Querying Models](../intro/factory/models.md#querying-models) for detailed i
 Expandable fields is a concept in Nails which allows for one model to delegate a query to another model, and bundle the
 result into the main response. Expandable fields can be nested to any number of levels.
 
-See [Expandable Fields](../intro/factory/models.md#expandable-fields) for more detailed information, examples, and
+See [Expandable Fields](../key-concepts/factory/models/expandable-fields.md) for more detailed information, examples, and
 diagrams.
 
 
@@ -47,7 +47,7 @@ $oAsset->load('styles.css');
 $oAsset->load('http://example.com/styles.css?v=1.2.3', null, 'JS');
 ```
 
-See [Assets](../intro/assets.md) for more detailed information and examples.
+See [Asset](../core-services/asset.md) for more detailed information and examples.
 
 
 ## How do I load content from the API?
