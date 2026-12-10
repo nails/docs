@@ -115,6 +115,7 @@
   * [Helpers](modules/cdn/helpers/README.md)
     * [Picture](modules/cdn/helpers/picture.md)
   * [Admin](modules/cdn/admin.md)
+  * [Monitor](modules/cdn/monitor.md)
   * [Housekeeping](modules/cdn/housekeeping.md)
 * [CMS](modules/cms/README.md)
   * [Widgets](modules/cms/widgets/README.md)
