@@ -25,6 +25,24 @@ A fieldset with `data-collapse` turns its legend into a disclosure button so the
 
 The closed default is applied in CSS from the attribute so the body is hidden before JS runs.
 
+On [DefaultController](../controllers/default-controller.md) edit screens, named fieldsets generated from `describeFields()` opt in through `CONFIG_EDIT_FIELDSET_COLLAPSE` rather than a property on each field:
+
+```php
+const CONFIG_EDIT_FIELDSET_COLLAPSE = ['SEO', 'Advanced'];
+
+const CONFIG_EDIT_FIELDSET_COLLAPSE = [
+    'SEO'      => 'open',
+    'Advanced' => 'closed',
+];
+
+const CONFIG_EDIT_FIELDSET_COLLAPSE = [
+    'Details' => ['Advanced' => 'closed'],
+    'Meta'    => ['SEO' => 'open'],
+];
+```
+
+A flat list makes those fieldsets collapsible and starts them open. A map sets the initial state. A map of tab label => that same shape disambiguates fieldsets that share a name across tabs. Unnamed fieldsets (no legend) cannot collapse; the plugin requires a legend.
+
 ## Errors
 
 A fieldset that contains a validation error always starts open, whatever the attribute asks for.

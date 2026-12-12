@@ -31,7 +31,19 @@ The `content` element can also be a `\Closure` with the closure's return value b
 
 ## Fieldset wrap
 
-If a tab’s content does not already contain a `<fieldset>`, the helper wraps it in one (with no legend). That gives DefaultController tab pages the same card chrome as a fieldset you wrote yourself. Content that already includes a fieldset is left alone.
+If a tab’s content does not already contain a `<fieldset>`, the helper wraps it in one (with no legend). That gives DefaultController tab pages the same card chrome as a fieldset you wrote yourself. Content that already includes a fieldset is left alone. Put `data-no-fieldset` on the content to opt out of the wrap.
+
+## Grouped fields
+
+[DefaultController](../controllers/default-controller.md) and [Settings pages](../settings-pages.md) build tabs from model/setting fields with `Helper::tabsFromGroupedFields()`. Pass `[tabLabel => [fieldsetLabel => Field[]]]` (a tab or fieldset value may also be a string or `\Closure`). Named fieldsets become `<fieldset><legend>` cards inside the tab; a tab that only has unnamed fields is left for the wrap above.
+
+```php
+echo \Nails\Admin\Helper::tabsFromGroupedFields(
+    $tabs,
+    $item,
+    $collapseConfig // CONFIG_EDIT_FIELDSET_COLLAPSE
+);
+```
 
 ## Tab Groups
 

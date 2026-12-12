@@ -45,7 +45,7 @@ Generate this boilerplate with `nails make:controller:admin Book`. It writes the
 
 Each action also checks its `CONFIG_PERMISSION_*` constant (see [Permissions](#permissions)), and its button is hidden when the user can't use it.
 
-The create and edit forms are built from the model's field definitions (`describeFields()`). Each fieldset becomes a [tab](../helper/tabs.md), and the [save bar](../forms.md#floating-save-bar), [notes](../javascript/notes.md) and [unsaved-changes](../javascript/unsaved-changes.md) warning come built in. Changes are recorded in the [change log](#changelog).
+The create and edit forms are built from the model's field definitions (`describeFields()`). Fields are grouped into [tabs](../helper/tabs.md) (`setTab()`, default `Details`) and, within each tab, optional named [fieldset](../forms.md#fieldsets) cards (`setFieldset()`). The [save bar](../forms.md#floating-save-bar), [notes](../javascript/notes.md) and [unsaved-changes](../javascript/unsaved-changes.md) warning come built in. Changes are recorded in the [change log](#changelog).
 
 The controller also adapts to the traits the model uses. `Sortable` adds a "Defined Order" sort option. `Localised` adds a locale column and per-locale buttons. `Publishable` adds a publish-state filter. `Nestable` keeps its ordering and breadcrumb columns out of the forms.
 
@@ -338,11 +338,47 @@ Any additional header buttons to add to the edit page.
 const CONFIG_EDIT_HEADER_BUTTONS = [];
 ```
 
-Specify a specific order for fieldsets. Each fieldset becomes a [tab](../helper/tabs.md) on the edit screen. Fields that are not already inside a `<fieldset>` are wrapped in one so they get card chrome. The sticky [save bar](../forms.md#floating-save-bar) is rendered automatically.
+Specify a specific order for [tabs](../helper/tabs.md) on the create/edit screen. Tabs not listed here are appended in the order their fields are first encountered. Markup is generated with `Helper::tabsFromGroupedFields()` / `Helper::tabs()`.
 
 ```php
-const CONFIG_EDIT_FIELDSET_ORDER = [];
+const CONFIG_EDIT_TAB_ORDER = [
+    'Details',
+    'Content',
+];
 ```
+
+Specify a specific order for [fieldset](../forms.md#fieldsets) cards within those tabs. A flat list applies to every tab; a map of tab label => fieldset labels orders fieldsets only within those tabs. Fieldsets not listed are appended in encounter order.
+
+```php
+const CONFIG_EDIT_FIELDSET_ORDER = [
+    'Summary',
+    'Meta',
+];
+
+// or, per tab:
+const CONFIG_EDIT_FIELDSET_ORDER = [
+    'Details' => ['Summary', 'Meta'],
+    'SEO'     => ['Search', 'Social'],
+];
+```
+
+Opt named fieldset cards into [collapsible fieldsets](../javascript/collapsible-fieldsets.md). A flat list makes those fieldsets collapsible and starts them open. A map sets the initial state (`open`/`closed`, or `true`/`false`). A map of tab label => that same shape disambiguates fieldsets that share a name across tabs. Unnamed fieldsets (no legend) cannot collapse.
+
+```php
+const CONFIG_EDIT_FIELDSET_COLLAPSE = ['SEO', 'Advanced'];
+
+const CONFIG_EDIT_FIELDSET_COLLAPSE = [
+    'SEO'      => 'open',
+    'Advanced' => 'closed',
+];
+
+const CONFIG_EDIT_FIELDSET_COLLAPSE = [
+    'Details' => ['Advanced' => 'closed'],
+    'Meta'    => ['SEO' => 'open'],
+];
+```
+
+A tab that only contains unnamed fields is wrapped in a legend-less `<fieldset>` by `Helper::tabs()` so it still gets card chrome. The sticky [save bar](../forms.md#floating-save-bar) is rendered automatically.
 
 The ID to give the edit page
 

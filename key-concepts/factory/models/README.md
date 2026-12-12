@@ -257,7 +257,7 @@ The base model exposes the `describeFields()` method for describing a model's fi
 
 The `describeFields` method will do its best to guess the data type and validation rules based on the data available to it. For example, if a field is a `varchar(150)` it will apply a `MAX_LENGTH[150]` validation rule.
 
-There will be times, however when you need to override the behaviour, or add additional information (like validation rules, classes, tips, info, or fieldsets). This can all be done by overloading the `describeFields` method in your model and setting properties as required.
+There will be times, however when you need to override the behaviour, or add additional information (like validation rules, classes, tips, info, tabs, or fieldsets). This can all be done by overloading the `describeFields` method in your model and setting properties as required.
 
 ```php
 namespace App\Model;
@@ -279,7 +279,7 @@ class Book extends Base
         $aFields = parent::describeFields();
 
         // Adjust the `author_*` fields to read more easily
-        // and to be in their own fieldset
+        // and to sit in an Author fieldset card on the Details tab
         $aFields['author_name']
             ->setLabel('Author: Name')
             ->setFieldset('Author');
@@ -290,10 +290,11 @@ class Book extends Base
             ->setFieldset('Author');
 
         // Change the field type for the `body` field to be a CMS widget editor
-        // Note we're using the helper provided by the CMS module            
+        // Note we're using the helper provided by the CMS module
         $aFields['body']
             ->setType(\Nails\Cms\Helper\Form::FIELD_WIDGETS)
-        
+            ->setTab('Content');
+
         return $aFields;
     }
 }
@@ -316,7 +317,8 @@ The following `Field` properties are available to edit:
 | `info_class`   | Extra class on the info element (e.g. `alert alert-info`).                                                          |
 | `required`     | Visual required marker. Not HTML5 `required`.                                                                       |
 | `readonly`     | Marks the field read-only; admin shows a padlock on the control.                                                    |
-| `fieldset`     | Which fieldset/tab to group the field in (used in [Admin](../../../modules/admin/)).                                |
+| `tab`          | Which [tab](../../../modules/admin/helper/tabs.md) to group the field in (used in [Admin](../../../modules/admin/)). Defaults to `Details`. |
+| `fieldset`     | Which named fieldset card to group the field in within that tab (used in [Admin](../../../modules/admin/)). Defaults to empty (no legend). See [Forms](../../../modules/admin/forms.md#fieldsets). |
 | `data`         | A key/value array of `data-` attributes to set (used in [Admin](../../../modules/admin/)).                          |
 
 ## Traits

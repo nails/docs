@@ -52,6 +52,7 @@ class Shop implements Interfaces\Component\Settings
         $currency
             ->setKey(static::KEY_CURRENCY)
             ->setLabel('Default currency')
+            ->setTab('Details')
             ->setFieldset('General');
 
         return [$currency];
@@ -61,7 +62,7 @@ class Shop implements Interfaces\Component\Settings
 
 * `getLabel()` is the sidebar link and the page title.
 * `getPermission()` is the class-string of the permission that guards the page. It is required.
-* `get()` returns `Nails\Components\Setting` objects. Group them with `setFieldset()`; each fieldset becomes a tab.
+* `get()` returns `Nails\Components\Setting` objects. `setTab()` groups them into [tabs](helper/tabs.md) (default `Details`). `setFieldset()` groups them into named [fieldset](forms.md#fieldsets) cards within that tab. Markup is generated with `Helper::tabsFromGroupedFields()`.
 
 The permission class is a normal [admin permission](user-permissions.md), discovered in `Admin\Permission`. Put it next to the settings class it guards:
 

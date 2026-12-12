@@ -14,9 +14,12 @@ From 768px to 991px the label stays beside the control, left aligned and narrowe
 
 ## Fieldsets
 
-A `<fieldset>` with a `<legend>` is the card around a group of fields. [DefaultController](controllers/default-controller.md) edit screens put each model fieldset in its own [tab](javascript/tabs.md); `Helper::tabs()` wraps loose tab content in a legend-less fieldset so it still gets card chrome.
+A `<fieldset>` with a `<legend>` is the card around a group of fields. [DefaultController](controllers/default-controller.md) edit screens (and [Settings pages](settings-pages.md)) group fields by **tab** first (`setTab()`, default `Details`), then by **fieldset** within that tab (`setFieldset()`). Markup is generated with [`Helper::tabsFromGroupedFields()`](helper/tabs.md) / [`Helper::tabs()`](helper/tabs.md).
 
-To let the user fold a secondary group away, opt in with [`data-collapse`](javascript/collapsible-fieldsets.md).
+* A tab that only contains unnamed fields (empty `setFieldset()`) is wrapped in a legend-less fieldset so it still gets card chrome.
+* Named fieldsets render as `<fieldset><legend>…</legend>…</fieldset>` cards inside the tab. Unnamed fields on the same tab sit in their own legend-less card so they stay visually consistent.
+
+To let the user fold a secondary named group away, opt in with [`data-collapse`](javascript/collapsible-fieldsets.md). DefaultController can set this from [`CONFIG_EDIT_FIELDSET_COLLAPSE`](controllers/default-controller.md) without putting collapse state on individual fields.
 
 ## Floating save bar
 
