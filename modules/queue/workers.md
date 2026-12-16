@@ -1,7 +1,7 @@
 ---
 description: >-
-  Run workers, read their log, stop them cleanly, run one job by hand, and
-  keep the tables tidy with queue:clean.
+  How workers poll for jobs, write logs, stop cleanly, and recover when a
+  process dies.
 ---
 
 # Workers
@@ -72,42 +72,14 @@ A job line ends in `COMPLETE`, `RETRY n/max` with the time the retry becomes due
 
 Send the worker `SIGTERM` or `SIGINT` (`Ctrl+C` in a terminal). It finishes the job it is running, takes no more, removes its row, and exits with status 0. An idle worker stops within about a tenth of a second.
 
-This needs the `pcntl` PHP extension. Without it the signal kills the process at once, in the middle of a job, and the worker's row stays behind until [`queue:clean`](#maintenance) removes it.
+This needs the `pcntl` PHP extension. Without it the signal kills the process at once, in the middle of a job, and the worker's row stays behind until [`queue:clean`](console.md#queueclean) removes it.
 
 A process manager that stops a worker has to wait for the job to end. If it gives up and sends `SIGKILL` first, the job is cut off and later run again. Set the stop timeout above your longest job. The [examples](process-managers.md) do.
 
-## Running one job by hand
+## When a worker dies
 
-`queue:run` takes a job ID and runs its task in the current process. Use it to reproduce a failure with a debugger or `var_dump()`.
-
-```bash
-nails queue:run 481
-```
-
-It prints the job's ID, queue, task, and payload, registers a short-lived worker for the job's queue, calls `setup()`, runs the task, and removes the worker.
-
-It does not change the job. The status, attempts, and errors are left as they were, a task that throws prints `ERROR: …` and the command still exits 0, and the job can be in any status, including `COMPLETE`. Running a job that is `PENDING` can run it twice if a worker takes it at the same time.
-
-## Maintenance
-
-`queue:clean` repairs what a crashed or killed worker leaves behind and removes old rows.
-
-```bash
-nails queue:clean
-```
-
-It does three things, in this order:
-
-| Step | What it does |
-|---|---|
-| Stale workers | Deletes workers whose heartbeat is more than `QUEUE_WORKER_HEARTBEAT_STALE` seconds old. |
-| Stuck jobs | Puts `RUNNING` jobs that no longer belong to a worker back in `PENDING`. A job loses its worker when the worker's row is deleted, so the previous step feeds this one. `attempts` is not changed. |
-| Old jobs | Deletes `COMPLETE` jobs older than `QUEUE_JOB_ROTATE_COMPLETE_DAYS` and `FAILED` jobs older than `QUEUE_JOB_ROTATE_FAILED_DAYS`, counted from when they finished. `0` turns that deletion off. |
-
-The module registers this as a [cron](../cron.md) task that runs every five minutes, so there is nothing to schedule as long as the cron runner is already running on the server.
-
-### When a worker dies
-
-If a worker is killed with `SIGKILL`, loses its machine, or runs out of memory, the job it was running stays `RUNNING`. It is recovered by `queue:clean`: the worker is deleted once its heartbeat is stale, and the job is reset and run again by another worker. That takes at least `QUEUE_WORKER_HEARTBEAT_STALE` seconds and then up to five minutes more, for the next `queue:clean`, so budget five to ten minutes with the defaults.
+If a worker is killed with `SIGKILL`, loses its machine, or runs out of memory, the job it was running stays `RUNNING`. It is recovered by [`queue:clean`](console.md#queueclean): the worker is deleted once its heartbeat is stale, and the job is reset and run again by another worker. That takes at least `QUEUE_WORKER_HEARTBEAT_STALE` seconds and then up to five minutes more, for the next `queue:clean`, so budget five to ten minutes with the defaults.
 
 Nothing is lost, but the job runs again from the start. See [Write tasks that can run twice](tasks.md#write-tasks-that-can-run-twice).
+
+For the full command reference, including running a single job by hand with [`queue:run`](console.md#queuerun), see [Console](console.md).

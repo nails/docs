@@ -160,7 +160,7 @@ Every failure is appended to the job's `errors`, so a failed job carries the who
 
 ### Write tasks that can run twice
 
-A job can run more than once even when it succeeded the first time. If a worker is killed mid-job, or a job outlasts `QUEUE_WORKER_HEARTBEAT_STALE`, [`queue:clean`](workers.md#maintenance) puts it back in `PENDING` and another worker runs it from the start. Make `run()` safe to repeat. Check whether the work is already done before doing it, and prefer writes that set a value to ones that add to it.
+A job can run more than once even when it succeeded the first time. If a worker is killed mid-job, or a job outlasts `QUEUE_WORKER_HEARTBEAT_STALE`, [`queue:clean`](console.md#queueclean) puts it back in `PENDING` and another worker runs it from the start. Make `run()` safe to repeat. Check whether the work is already done before doing it, and prefer writes that set a value to ones that add to it.
 
 ## Trying it out
 

@@ -25,3 +25,7 @@ Failed logins are counted per user. After five, the account is locked out for fi
 
 Auth ships several cleanup routines. See [Housekeeping](auth/housekeeping.md).
 
+## Console
+
+Auth provides commands for creating super users, resetting passwords, generating access tokens, and processing user imports. See [Console](auth/console.md).
+

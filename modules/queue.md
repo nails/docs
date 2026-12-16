@@ -49,7 +49,7 @@ A failed attempt that still has retries left goes back to `PENDING` with a later
 2. A [worker](queue/workers.md) reserves the oldest job that is `PENDING` and due, in the queues it was started for.
 3. The worker calls `run()` on the task with the payload.
 4. The job becomes `COMPLETE`, is rescheduled for a retry, or becomes `FAILED`.
-5. [`queue:clean`](queue/workers.md#maintenance), run by cron, removes dead workers, recovers stuck jobs, and deletes old rows.
+5. [`queue:clean`](queue/console.md#queueclean), run by cron, removes dead workers, recovers stuck jobs, and deletes old rows.
 
 {% hint style="warning" %}
 Nothing runs a job until a worker is running. Jobs sit in `PENDING` and the admin dashboard shows a warning. Keep a worker alive with a [process manager](queue/process-managers.md). Each [queue](queue/queues.md) a worker should serve is named when it starts, and the built-in `priority` queue needs a [worker of its own](queue/queues.md#priority).
@@ -59,7 +59,8 @@ Nothing runs a job until a worker is running. Jobs sit in `PENDING` and the admi
 
 * [Tasks](queue/tasks.md): write a task, push a job, and how retries work
 * [Queues](queue/queues.md): the built-in queues, your own queues, and aliases
-* [Workers](queue/workers.md): run workers, read their log, stop them, and the maintenance command
+* [Workers](queue/workers.md): run workers, read their log, stop them, and recover from crashes
+* [Console](queue/console.md): `queue:work`, `queue:run`, and `queue:clean` reference
 * [Process managers](queue/process-managers.md): keep workers running with systemd or Supervisor
 * [Admin](queue/admin.md): the overview screen, the dashboard alert, and the API behind them
 
@@ -77,7 +78,7 @@ Set these as [config values](../getting-started/configuration.md), usually envir
 | `QUEUE_JOB_ROTATE_FAILED_DAYS` | `30` | Days to keep `FAILED` jobs. `0` keeps them forever. |
 
 {% hint style="danger" %}
-A worker records its heartbeat between jobs, not during one. If a single job can run for longer than `QUEUE_WORKER_HEARTBEAT_STALE`, the worker looks dead, [`queue:clean`](queue/workers.md#maintenance) deletes it, and the job is put back in `PENDING` while it is still running. Another worker then runs it a second time. Set `QUEUE_WORKER_HEARTBEAT_STALE` higher than your longest job.
+A worker records its heartbeat between jobs, not during one. If a single job can run for longer than `QUEUE_WORKER_HEARTBEAT_STALE`, the worker looks dead, [`queue:clean`](queue/console.md#queueclean) deletes it, and the job is put back in `PENDING` while it is still running. Another worker then runs it a second time. Set `QUEUE_WORKER_HEARTBEAT_STALE` higher than your longest job.
 {% endhint %}
 
 ## Overriding
