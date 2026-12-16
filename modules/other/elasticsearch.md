@@ -91,6 +91,49 @@ nails elasticsearch:warm
 
 [See below for more information on index warming.](elasticsearch.md#warming)
 
+#### Making an index definition
+
+Create an index definition in `App\Elasticsearch\Index` with `make:elasticsearch:index`:
+
+```bash
+nails make:elasticsearch:index book
+nails make:elasticsearch:index shop/product,book-review
+```
+
+Each name becomes a class: `book` creates `App\Elasticsearch\Index\Book`, and `shop/product` creates `App\Elasticsearch\Index\Shop\Product`, with the index named `shop-product`. Separate several names with commas. The command refuses to overwrite a class that already exists.
+
+#### Syncing mappings and settings
+
+`elasticsearch:sync` updates the mappings and settings of existing indexes without deleting any data. Unlike `reset`, it does not remove the index.
+
+```bash
+nails elasticsearch:sync
+nails elasticsearch:sync --mappings
+nails elasticsearch:sync --settings --index='App\Elasticsearch\Index\Book'
+```
+
+| Option | Effect |
+| --- | --- |
+| `--index`, `-i` | Only sync this index. Give the fully qualified class name of an index definition. Repeat the option to sync several. |
+| `--mappings`, `-m` | Only sync mappings. |
+| `--settings`, `-s` | Only sync settings. |
+
+Without `--mappings` or `--settings`, both are synced.
+
+#### Destroying all data
+
+`elasticsearch:destroy` erases all data in the cluster, including indexes this application does not manage.
+
+```bash
+nails elasticsearch:destroy
+```
+
+{% hint style="danger" %}
+💥**This is highly destructive!**
+
+On production the command warns and asks for confirmation, with the default answer set to no. Elsewhere it runs without asking.
+{% endhint %}
+
 ## The Client
 
 The client is the primary service offered by this module, and is the main means of interacting with the Elasticsearch cluster.

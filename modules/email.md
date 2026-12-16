@@ -255,6 +255,55 @@ It is possible, however to call simple PHP functions in templates using a Mustac
 If using PHP is unavoidable then email data is available via the `$emailObject->data` variable. If PHP is detected in the template Admin will prevent templates being overridden.
 {% endhint %}
 
+## Console
+
+Three commands work with emails once they exist. `make:email` creates a definition, as described in [Creating Email Definitions](#creating-email-definitions).
+
+| Command | Purpose | Scheduled |
+| --- | --- | --- |
+| `email:test` | Send a test email to an address. | No |
+| `email:resend` | Resend one or more emails. | No |
+| `email:send:queued` | Send emails waiting in the queue. | Every two minutes |
+
+### email:test
+
+Sends a test email so you can check how a template looks in a real inbox.
+
+```bash
+nails email:test you@example.com
+nails email:test you@example.com --template=OrderConfirmation --component=app --data='{"orderId": 42}'
+```
+
+| Argument or option | Effect |
+| --- | --- |
+| `email` | Required. The address to send to. |
+| `--template`, `-t` | The template to use. Defaults to the module's `EmailTest` template. |
+| `--component`, `-c` | The component that provides the template. Required when `--template` is given. |
+| `--data`, `-d` | Template data as JSON. Replaces the template's own test data. |
+
+The command prints a view-online link for each email it sent.
+
+### email:resend
+
+Resends emails that have already been sent. Pass a comma-separated list of email IDs or references.
+
+```bash
+nails email:resend 1042
+nails email:resend 1042,1043
+```
+
+Duplicate values are ignored. Each email is reported as it is resent, and a failure is printed without stopping the rest of the list.
+
+### email:send:queued
+
+Sends emails with the `QUEUED` status. The module's cron task runs it every two minutes. Each run sends up to `EMAIL_SEND_QUEUED_MAX_PER_PROCESS` emails (default 500) and then exits. Emails are taken by queue priority, then by most recently queued, then by ID.
+
+```bash
+nails email:send:queued
+```
+
+A failed email is printed and the run moves on to the next one.
+
 ## Housekeeping
 
 The Email module registers `Nails\Email\Housekeeping\Archive` with [housekeeping](housekeeping/). It deletes rows from `email_archive` older than `EMAIL_ARCHIVE_RETENTION_DAYS`. Unset or `0` disables deletion; the routine still appears in the list and no-ops.

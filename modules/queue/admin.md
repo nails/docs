@@ -30,7 +30,7 @@ A row of tiles across the top:
 | Jobs (total) | Every job in every status. |
 | Jobs pending | `PENDING` jobs that are due and waiting for a worker. |
 | Jobs scheduled | `PENDING` jobs whose start time is still in the future. |
-| Jobs running, complete, failed | Jobs in that status. Complete jobs disappear after [rotation](workers.md#maintenance). |
+| Jobs running, complete, failed | Jobs in that status. Complete jobs disappear after [rotation](console.md#queueclean). |
 | Oldest queued age | How long the oldest due `PENDING` job has been waiting. A figure that keeps growing means the workers are not keeping up, or are not running. |
 | Avg. latency (24h) | The average time between a job becoming available and a worker starting it. |
 | Avg. duration (24h) | The average time a job takes to run, for jobs that finished. |

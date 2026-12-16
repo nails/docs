@@ -75,6 +75,12 @@ The console accepts no arguments and the following options:
 -s, --stop-on-error    Stop on first error, rather than summarrise
 ```
 
+To see which pipelines the module has discovered, without running any of them, use `datamigration:list`. It prints the class name of each pipeline:
+
+```bash
+nails datamigration:list
+```
+
 ## Example Migration
 
 Sometimes it's easier to learn by example.
